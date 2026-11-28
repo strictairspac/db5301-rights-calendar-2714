@@ -8,6 +8,11 @@
 - 授权窗口
 - 排片校核
 - 缺口单
+- 开幕串映（片段授权）
+
+### 开幕串映
+
+多部影片的片段接成一场，逐播出分钟核对：该分钟对应的原片分钟与播出时刻必须同时落入同一份串映授权。同一片段重复播出时按各自播出时刻分别核对。剪辑以版本登记；已核准版本保持可发，新剪辑另起版本并单独核准。发布按版本幂等，未收到回执时重试返回原回执且不重复登记。「开幕串映」页列出每个剪辑版本的授权依据与卡住发布的分钟，已发布回执的授权依据按发布时快照存档。片段与授权的时间均为带偏移整分钟，原片分钟为非负整数，播出时长须等于原片分钟数。
 
 ## 本地运行
 
@@ -22,6 +27,7 @@ docker compose up -d --build --wait
 - `docker compose exec -T backend python -m scripts.seed_demo` 手动重跑演示数据
 - `docker compose logs -f backend worker` 查看运行情况
 - `docker compose down` 停容器并保留演示卷
+- `cd backend && python -m pytest` 运行测试；纯计算用例无需数据库，流程与接口用例在数据库不可达时自动跳过
 
 ### 演示账号
 
@@ -45,7 +51,7 @@ docker compose up -d --build --wait
 | db | PostgreSQL 16，持久卷保存档案、执行、证据及审计 |
 | redis | Redis 7，追加日志卷保存队列唤醒信号 |
 
-编辑 `backend/src/services/domain.py` 可修改试算方法与业务表单说明。API 路由、数据定义和页面位于 `backend/src/routes/`、`backend/src/models/` 与 `frontend/src/pages/`。开发时更新源文件后重新构建对应服务。
+编辑 `backend/src/services/domain.py` 可修改试算方法与业务表单说明。开幕串映的核对规则位于 `backend/src/services/montage.py`（纯计算）与 `backend/src/services/montage_store.py`（版本、核准与发布）。API 路由、数据定义和页面位于 `backend/src/routes/`、`backend/src/models/` 与 `frontend/src/pages/`。开发时更新源文件后重新构建对应服务。
 
 `.env.example` 提供 `FRONTEND_PORT`、`BACKEND_PORT`、`DB_PORT`、`DB_PASSWORD`、`AUTH_KEY` 、`SEED_DEMO` 与 `NETWORK_SUBNET`。修改 `NETWORK_SUBNET` 可避开本机现有容器网段。所有发布的端口绑定本机回环地址。接入独立部署前需配置自己的凭据并按业务范围做独立验收。
 

@@ -1,5 +1,6 @@
 export const state = {session: JSON.parse(sessionStorage.getItem('demo-session') || 'null'), spec:null,
-                      cases:[], runs:[], evidence:[], audit:[], draft:null};
+                      cases:[], runs:[], evidence:[], audit:[], draft:null,
+                      montages:[], montageReleases:[], montageSpec:null, montageDetail:null};
 
 export function setSession(session) {
   state.session = session;

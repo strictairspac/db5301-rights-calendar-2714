@@ -1,5 +1,5 @@
 from sqlalchemy import (JSON, Column, ForeignKey, Integer, MetaData, String,
-                        Table, Text)
+                        Table, Text, UniqueConstraint)
 
 schema = MetaData()
 users = Table('accounts', schema,
@@ -37,4 +37,40 @@ audit = Table('audit_events', schema,
     Column('actor', String(40), nullable=False),
     Column('action', String(32), nullable=False),
     Column('reference', String(50), nullable=False),
+    Column('created_at', String(32), nullable=False))
+montage_programmes = Table('montage_programmes', schema,
+    Column('id', Integer, primary_key=True),
+    Column('slug', String(64), nullable=False, unique=True),
+    Column('title', String(120), nullable=False),
+    Column('territory', String(40), nullable=False),
+    Column('medium', String(40), nullable=False),
+    Column('rights', JSON, nullable=False),
+    Column('author', String(40), nullable=False),
+    Column('created_at', String(32), nullable=False))
+montage_cuts = Table('montage_cuts', schema,
+    Column('id', Integer, primary_key=True),
+    Column('programme_id', ForeignKey('montage_programmes.id'), nullable=False, index=True),
+    Column('version', Integer, nullable=False),
+    Column('segments', JSON, nullable=False),
+    Column('digest', String(64), nullable=False),
+    Column('author', String(40), nullable=False),
+    Column('created_at', String(32), nullable=False),
+    UniqueConstraint('programme_id', 'version', name='uq_montage_cut_version'),
+    UniqueConstraint('programme_id', 'digest', name='uq_montage_cut_digest'))
+montage_approvals = Table('montage_approvals', schema,
+    Column('id', Integer, primary_key=True),
+    Column('cut_id', ForeignKey('montage_cuts.id'), nullable=False, unique=True),
+    Column('actor', String(40), nullable=False),
+    Column('note', String(500), nullable=False),
+    Column('basis', JSON, nullable=False),
+    Column('created_at', String(32), nullable=False))
+montage_releases = Table('montage_releases', schema,
+    Column('id', Integer, primary_key=True),
+    Column('cut_id', ForeignKey('montage_cuts.id'), nullable=False, unique=True),
+    Column('programme_id', ForeignKey('montage_programmes.id'), nullable=False, index=True),
+    Column('receipt', String(64), nullable=False, unique=True),
+    Column('status', String(20), nullable=False),
+    Column('basis', JSON, nullable=False),
+    Column('idempotency_key', String(80), unique=True),
+    Column('actor', String(40), nullable=False),
     Column('created_at', String(32), nullable=False))
